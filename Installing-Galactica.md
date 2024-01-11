@@ -3,6 +3,8 @@ This guide will explain how to install the `gala` binary and run the cli. With t
 
 ## Build Requirements
 
+For building binary
+
 1. Update & install basic build tools
 2. Install Go
 3. Build & install binaries
@@ -11,11 +13,15 @@ This guide will explain how to install the `gala` binary and run the cli. With t
 
 #### Install make and gcc.
 
+> Additionally you may need and make sure that `curl`, `tar`, `git`, `jq` installed in system so they added to package manager installer command
+
 ##### Ubuntu/Debian:
 ```sh
 sudo apt-get update
-sudo apt-get install -y make gcc
+sudo apt-get install -y make gcc git curl tar jq
 ```
+<!-- ##### Other linux destributions -->
+<!-- ##### Macos -->
 ### Install Go
 
 > Go 1.20+ is required.
