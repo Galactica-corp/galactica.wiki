@@ -13,7 +13,7 @@ For building `gala` binary:
 
 #### Install make and gcc.
 
-> Additionally you may need and make sure that `curl`, `tar`, `git`, `jq` installed in system so they added to package manager installer command
+> Additionally you may need and make sure that `curl`, `tar`, `git`, `jq` installed in system so they added to package manager install command
 
 ##### Ubuntu/Debian:
 ```sh
