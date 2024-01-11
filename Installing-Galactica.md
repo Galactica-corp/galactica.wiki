@@ -5,9 +5,9 @@ This guide will explain how to install the `gala` binary and run the cli. With t
 
 For building `gala` binary:
 
-1. Update & install basic build tools
-2. Install Go
-3. Build & install binaries
+1. [Update & install basic build tools](#basic-build-tools)
+2. [Install Go](#install-go)
+3. [Build & install binaries](#install-the-binaries)
 
 ### Basic Build Tools
 
