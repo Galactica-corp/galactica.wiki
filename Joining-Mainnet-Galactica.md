@@ -4,7 +4,7 @@
 Make sure the following prerequisites are completed:
 
 - Choose the [proper hardware/server configuration](#hardware-recommended-specifications). See the hardware guide.
-- Ensure `gala` is properly installed. See the [installation guide](Installing-Galactica.md) for a walk-through.
+- Ensure `gala` is properly installed. See the [installation guide](Installing-Galactica) for a walk-through.
 <!-- - Follow the configuration guide to initialize and prepare the node to sync with the network. -->
 
 ## Hardware Recommended Specifications:

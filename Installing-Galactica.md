@@ -62,5 +62,5 @@ server_name: <appd>
 <!-- ## TODO: Troubleshooting -->
 ## Next
 
-Now you can use `gala` binary and join the [mainnet](./Joining-Mainnet-Galactica.md).
+Now you can use `gala` binary and join the [mainnet](./Joining-Mainnet-Galactica).
 
