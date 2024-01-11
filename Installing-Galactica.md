@@ -3,7 +3,7 @@ This guide will explain how to install the `gala` binary and run the cli. With t
 
 ## Build Requirements
 
-For building binary
+For building `gala` binary:
 
 1. Update & install basic build tools
 2. Install Go
@@ -20,8 +20,8 @@ For building binary
 sudo apt-get update
 sudo apt-get install -y make gcc git curl tar jq
 ```
-<!-- ##### Other linux destributions -->
-<!-- ##### Macos -->
+<!-- ##### TODO: Other linux destributions -->
+<!-- ##### TODO: Macos -->
 ### Install Go
 
 > Go 1.20+ is required.
@@ -59,7 +59,7 @@ go: go version go1.20.13 linux/amd64
 name: ""
 server_name: <appd>
 ```
-<!-- ## Troubleshooting -->
+<!-- ## TODO: Troubleshooting -->
 ## Next
 
 Now you can use `gala` binary and join the [mainnet](./Joining-Mainnet-Galactica.md).
