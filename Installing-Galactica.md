@@ -1,6 +1,9 @@
 # Installation
 This guide will explain how to install the `gala` binary and run the cli. With this binary installed on a server, you can participate on the mainnet as either a Full Node or a Validator.
 
+<!-- ## Get the binary -->
+<!-- Here will be instructions for getting gala binary -->
+
 ## Build Requirements
 
 For building `gala` binary:
@@ -13,14 +16,14 @@ For building `gala` binary:
 
 #### Install make and gcc.
 
-> Additionally you may need and make sure that `curl`, `tar`, `git`, `jq` installed in system so they added to package manager install command
+> Also, you need to make sure `curl`, `tar`, `git`, `jq` are installed on the system so that they are added to the package manager installation command
 
 ##### Ubuntu/Debian:
 ```sh
 sudo apt-get update
 sudo apt-get install -y make gcc git curl tar jq
 ```
-<!-- ##### TODO: Other linux destributions -->
+<!-- ##### TODO: Other linux destributions (need?) -->
 <!-- ##### TODO: Macos -->
 ### Install Go
 
