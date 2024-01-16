@@ -26,19 +26,22 @@ cd $_
 ```
 and export some variables to reuse them later
 ```sh
-export MAIN_PATH_HOME=./
-export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config
-export CHAIN_ID=galactica_9000-1
-export KEYRING_BACKEND=file
+export MAIN_PATH_HOME=./ # dir for data & configs
+export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config # dir for configs, by default ~/.galactica
+export CHAIN_ID=galaandr_41238-41238
+export KEYRING_BACKEND=file # thats how keys will be keeped - in that case in file and encrypted with password
 ```
-Choose name for key
+
+#### Generate keys
+At first you need to create wallet
+
+Choose name for key, it will be needed if you want to export info from it
 ```sh
 export KEY_NAME=gala_wallet
 ```
-#### Generate keys
-At first you need to create wallet
+Create key with command:
 ```sh
-gala keys add $KEY_NAME --algo secp256k1
+gala keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME
 ```
 After entering command you need to input passphrase for keys, you might need to reenter passphrase for further use
 > example output
@@ -80,9 +83,14 @@ gala keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
 
 ## Get stake tokens for validator
 
-TBD Get tokens from our treasury
-
-TBD Here may be some instructions how to delegate tokens from treasury to new validators
+After you get tokens to your wallet you need to delegate it to validator
+```sh
+export VALIDATOR_ADDR=$(gala keys show $KEY_NAME --bech val -a --keyring-backend file)
+export DELEGATE_AMOUNT=13000000
+gala tx staking delegate $VALIDATOR_ADDR ${DELEGATE_AMOUNT}ugnet --from $KEY_NAME --fees 2000000ugnet --chain-id $CHAIN_ID --keyring-backend file --yes
+echo "Check validator ${VALIDATOR_ADDR} delegations..."
+gala query staking delegations-to $VALIDATOR_ADDR
+```
 
 ## Configure gala instance for joining mainnet
 
@@ -114,7 +122,38 @@ sed -i.backup 's/minimum-gas-prices = ".*"/minimum-gas-prices = "10ugnet"/g' $MA
 
 ### Get `genesis.json` file
 
-TBD
+Genesis file will be placed in repo
+
+It need to be placed in `$MAIN_PATH_CONFIG/genesis.json`
+
+After that you can start validator node.
+
+## Start validator node
+
+```sh
+gala start --home ${MAIN_PATH_HOME} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+```
+
+Also in Linux you can create systemd unit file `galactica.service` with some edit instead `${}`
+
+```sh
+echo > /etc/systemd/system/galactica.service <<EOF
+[Unit]
+  Description=galactica validator service
+[Service]
+  WorkingDirectory=${MAIN_PATH_HOME}
+  ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+  Type=simple
+## uncomment if you create separate user on server for galactica purpose
+#   User=galactica
+#   Group=galactica
+  Restart=always
+[Install]
+  WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now galactica.service
+```
 
 ## TLDR
 
@@ -164,6 +203,24 @@ sed -i.backup 's/pruning = "default"/pruning = "nothing"/g' $MAIN_PATH_CONFIG/ap
 sed -i.backup 's/minimum-gas-prices = ".*"/minimum-gas-prices = "10ugnet"/g' $MAIN_PATH_CONFIG/app.toml
 
 # get genesis.json
+
+echo > /etc/systemd/system/galactica.service <<EOF
+[Unit]
+  Description=galactica validator service
+[Service]
+  WorkingDirectory=${MAIN_PATH_HOME}
+  ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+  Type=simple
+## uncomment if you create separate user on server for galactica purpose
+#   User=galactica
+#   Group=galactica
+  Restart=always
+[Install]
+  WantedBy=network.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now galactica.service
+
 ```
 
 Run script with password additional variable
