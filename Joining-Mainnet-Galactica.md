@@ -26,10 +26,14 @@ cd $_
 ```
 and export some variables to reuse them later
 ```sh
-export MAIN_PATH_HOME=./ # dir for data & configs
-export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config # dir for configs, by default ~/.galactica
+# set dir for data & configs
+export MAIN_PATH_HOME=./
+# set dir for configs, by default ~/.galactica
+export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config 
+# set chain_id which we will join
 export CHAIN_ID=galaandr_41238-41238
-export KEYRING_BACKEND=file # thats how keys will be keeped - in that case in file and encrypted with password
+# thats how keys will be keeped - in that case in file and encrypted with password
+export KEYRING_BACKEND=file
 ```
 
 #### Generate keys
@@ -41,7 +45,7 @@ export KEY_NAME=gala_wallet
 ```
 Create key with command:
 ```sh
-gala keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME
+galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME
 ```
 After entering command you need to input passphrase for keys, you might need to reenter passphrase for further use
 > example output
@@ -62,7 +66,7 @@ After entering command you need to input passphrase for keys, you might need to 
 > ```
 #### Get your wallet`s address
 ```sh
-gala keys show $KEY_NAME -a --keyring-dir $MAIN_PATH_HOME
+galacticad keys show $KEY_NAME -a --keyring-dir $MAIN_PATH_HOME
 ```
 > example output
 > ```
@@ -70,7 +74,7 @@ gala keys show $KEY_NAME -a --keyring-dir $MAIN_PATH_HOME
 > ```
 #### Get address for validator
 ```sh
-gala keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
+galacticad keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
 ```
 
 > example output
@@ -85,39 +89,40 @@ gala keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
 
 After you get tokens to your wallet you need to delegate it to validator
 ```sh
-export VALIDATOR_ADDR=$(gala keys show $KEY_NAME --bech val -a --keyring-backend file)
+export VALIDATOR_ADDR=$(galacticad keys show $KEY_NAME --bech val -a --keyring-backend file)
 export DELEGATE_AMOUNT=13000000
-gala tx staking delegate $VALIDATOR_ADDR ${DELEGATE_AMOUNT}ugnet --from $KEY_NAME --fees 2000000ugnet --chain-id $CHAIN_ID --keyring-backend file --yes
+galacticad tx staking delegate $VALIDATOR_ADDR ${DELEGATE_AMOUNT}ugnet --from $KEY_NAME --fees 2000000ugnet --chain-id $CHAIN_ID --keyring-backend file --yes
 echo "Check validator ${VALIDATOR_ADDR} delegations..."
-gala query staking delegations-to $VALIDATOR_ADDR
+galacticad query staking delegations-to $VALIDATOR_ADDR
 ```
 
-## Configure gala instance for joining mainnet
+## Configure galacticad instance for joining mainnet
 
 ### Initialize configuration for validator
 
 ```bash
 export VALIDATOR_MONIKER=name_of_validator
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
 sed -i.backup "s?moniker = \".*\"?moniker = \"$VALIDATOR_MONIKER\"" $MAIN_PATH_CONFIG/config.toml
 ```
 
 ### Change network parameters in config.toml and app.toml
 
 ```bash
-sed -i.backup 's/laddr = "tcp:\/\/127.0.0.1:26657"/laddr = "tcp:\/\/0.0.0.0:26657"/g' $MAIN_PATH_CONFIG/config.toml
-sed -i.backup 's/proxy_app = "tcp:\/\/127.0.0.1:26658"/proxy_app = "tcp:\/\/127.0.0.1:26658"/g' $MAIN_PATH_CONFIG/config.toml
-sed -i.backup 's/cors_allowed_origins = \[\]/cors_allowed_origins = \["*"\]/g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?laddr = "tcp://127.0.0.1:26657"?laddr = "tcp://0.0.0.0:26657"?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?proxy_app = "tcp://127.0.0.1:26658"?proxy_app = "tcp://127.0.0.1:26658"?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?cors_allowed_origins = \[\]?cors_allowed_origins = \["*"\]?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup "s?moniker = \".*\"?moniker = \"$VALIDATOR_MONIKER\"?" $MAIN_PATH_CONFIG/config.toml
 
-sed -i.backup '/\[api\]/,+3 s/enable = false/enable = true/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/address = "tcp:\/\/localhost:1317"/address = "tcp:\/\/0.0.0.0:1317"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/enabled-unsafe-cors = false/enabled-unsafe-cors = true/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/address = "localhost:9090"/address = "0.0.0.0:9090"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup '/\[grpc-web\]/,+3 s/address = "localhost:9091"/address = "0.0.0.0:9091"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/pruning = "default"/pruning = "nothing"/g' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/minimum-gas-prices = ".*"/minimum-gas-prices = "10ugnet"/g' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup '/\[api\]/,+3 s?enable = false?enable = true?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?address = "tcp://localhost:1317"?address = "tcp://0.0.0.0:1317"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?enabled-unsafe-cors = false?enabled-unsafe-cors = true?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?address = "localhost:9090"?address = "0.0.0.0:9090"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup '/\[grpc-web\]/,+3 s?address = "localhost:9091"?address = "0.0.0.0:9091"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?pruning = "default"?pruning = "nothing"?g' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?minimum-gas-prices = ".*"?minimum-gas-prices = "10ugnet"?g' $MAIN_PATH_CONFIG/app.toml
 ```
 
 ### Get `genesis.json` file
@@ -131,7 +136,7 @@ After that you can start validator node.
 ## Start validator node
 
 ```sh
-gala start --home ${MAIN_PATH_HOME} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+galacticad start --home ${MAIN_PATH_HOME} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
 ```
 
 Also in Linux you can create systemd unit file `galactica.service` with some edit instead `${}`
@@ -170,40 +175,43 @@ export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config
 export CHAIN_ID=galactica_9000-1
 export KEYRING_BACKEND=file
 
-# alias gala="gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME"
+alias gala="gallacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME"
 echo Create keys for wallet
-gala keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
+galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
 $KEYS_PASSWORD
 $KEYS_PASSWORD
 EOF
 echo 'Your public main address:'
-gala keys show $KEY_NAME -a --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
+galacticad keys show $KEY_NAME -a --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
 $KEYS_PASSWORD
 EOF
 echo 'Your validator address to delegate stake tokens:'
-gala keys show $KEY_NAME --bech val --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
+galacticad keys show $KEY_NAME --bech val -a --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
 $KEYS_PASSWORD
 EOF
 echo Initialize config
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
-gala --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
+galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
 echo Changing some parameters in config.yaml and app.yaml
-sed -i.backup 's/laddr = "tcp:\/\/127.0.0.1:26657"/laddr = "tcp:\/\/0.0.0.0:26657"/g' $MAIN_PATH_CONFIG/config.toml
-sed -i.backup 's/proxy_app = "tcp:\/\/127.0.0.1:26658"/proxy_app = "tcp:\/\/127.0.0.1:26658"/g' $MAIN_PATH_CONFIG/config.toml
-sed -i.backup 's/cors_allowed_origins = \[\]/cors_allowed_origins = \["*"\]/g' $MAIN_PATH_CONFIG/config.toml
-sed -i.backup "s?moniker = \".*\"?moniker = \"$VALIDATOR_MONIKER\"" $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?laddr = "tcp://127.0.0.1:26657"?laddr = "tcp://0.0.0.0:26657"?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?proxy_app = "tcp://127.0.0.1:26658"?proxy_app = "tcp://127.0.0.1:26658"?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup 's?cors_allowed_origins = \[\]?cors_allowed_origins = \["*"\]?g' $MAIN_PATH_CONFIG/config.toml
+sed -i.backup "s?moniker = \".*\"?moniker = \"$VALIDATOR_MONIKER\"?" $MAIN_PATH_CONFIG/config.toml
 
-sed -i.backup '/\[api\]/,+3 s/enable = false/enable = true/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/address = "tcp:\/\/localhost:1317"/address = "tcp:\/\/0.0.0.0:1317"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/enabled-unsafe-cors = false/enabled-unsafe-cors = true/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/address = "localhost:9090"/address = "0.0.0.0:9090"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup '/\[grpc-web\]/,+3 s/address = "localhost:9091"/address = "0.0.0.0:9091"/' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/pruning = "default"/pruning = "nothing"/g' $MAIN_PATH_CONFIG/app.toml
-sed -i.backup 's/minimum-gas-prices = ".*"/minimum-gas-prices = "10ugnet"/g' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup '/\[api\]/,+3 s?enable = false?enable = true?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?address = "tcp://localhost:1317"?address = "tcp://0.0.0.0:1317"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?enabled-unsafe-cors = false?enabled-unsafe-cors = true?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?address = "localhost:9090"?address = "0.0.0.0:9090"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup '/\[grpc-web\]/,+3 s?address = "localhost:9091"?address = "0.0.0.0:9091"?' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?pruning = "default"?pruning = "nothing"?g' $MAIN_PATH_CONFIG/app.toml
+sed -i.backup 's?minimum-gas-prices = ".*"?minimum-gas-prices = "10ugnet"?g' $MAIN_PATH_CONFIG/app.toml
+```
+After that get genesis.json
 
-# get genesis.json
 
+To add `galacticad` validator to autostart
+```sh
 echo > /etc/systemd/system/galactica.service <<EOF
 [Unit]
   Description=galactica validator service
@@ -220,11 +228,9 @@ echo > /etc/systemd/system/galactica.service <<EOF
 EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now galactica.service
-
 ```
 
 Run script with password additional variable
 ```sh
-KEYS_PASSWORD=change_me KEY_NAME=wallet_name VALIDATOR_MONIKER=validator_moniker
- bash validator-init.sh
+KEYS_PASSWORD=CHANGEME1 KEY_NAME=gala_wallet VALIDATOR_MONIKER=gala_val1 bash validator-init.sh
 ```

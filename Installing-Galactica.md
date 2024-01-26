@@ -1,12 +1,12 @@
 # Installation
-This guide will explain how to install the `gala` binary and run the cli. With this binary installed on a server, you can participate on the mainnet as either a Full Node or a Validator.
+This guide will explain how to install the `galacticad` binary and run the cli. With this binary installed on a server, you can participate on the mainnet as either a Full Node or a Validator.
 
 <!-- ## Get the binary -->
-<!-- Here will be instructions for getting gala binary -->
+<!-- Here will be instructions for getting galacticad binary -->
 
 ## Build Requirements
 
-For building `gala` binary:
+For building `galacticad` binary:
 
 1. [Update & install basic build tools](#basic-build-tools)
 2. [Install Go](#install-go)
@@ -21,7 +21,7 @@ For building `gala` binary:
 ##### Ubuntu/Debian:
 ```sh
 sudo apt-get update
-sudo apt-get install -y make gcc git curl tar jq
+sudo apt-get install -y make gcc git build-essentials curl tar jq
 ```
 <!-- ##### TODO: Other linux destributions (need?) -->
 <!-- ##### TODO: Macos -->
@@ -36,20 +36,20 @@ Alternatively. Detailed below are standard default installation locations, but f
 ```sh
 sudo rm -rf /usr/local/go
 curl -sL https://go.dev/dl/go1.20.13.linux-amd64.tar.gz | sudo tar -x -z -C /usr/local
-echo export PATH=\$PATH:/usr/local/go/bin >> ~/.bashrc
+echo export PATH=\$PATH:/usr/local/go/bin:\$HOME/go/bin >> ~/.bashrc
 ```
 
 ### Install the binaries
-Next, let's install the latest version of Galactica.
+Next, let's install the latest version of `galacticad`.
 ```sh
 git clone https://github.com/Galactica-corp/galactica.git ~/galactica
 cd ~/galactica
 make install
 ```
-That will install the `gala` binary. Verify that everything installed successfully by running:
+That will install the `galacticad` binary. Verify that everything installed successfully by running:
 
 ```sh
-gala version --long
+galacticad version --long
 ```
 You should see something similar to the following:
 ```
@@ -65,5 +65,5 @@ server_name: <appd>
 <!-- ## TODO: Troubleshooting -->
 ## Next
 
-Now you can use `gala` binary and join the [mainnet](./Joining-Mainnet-Galactica).
+Now you can use `galacticad` binary and join the [mainnet](./Joining-Mainnet-Galactica).
 
