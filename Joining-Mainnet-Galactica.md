@@ -8,18 +8,18 @@ Make sure the following prerequisites are completed:
 <!-- - Follow the configuration guide to initialize and prepare the node to sync with the network. -->
 [tl;dr](#tldr)
 ## Hardware Recommended Specifications:
-Recomended Hardware requirements for starting Galactica node
+Recommended Hardware requirements for starting Galactica node
 | Type of instance | CPU   | RAM   | Disk*  |
 | ---------------- | ----- | ----- | ------ |
 | Validator        | 4 cpu | 16 GB | 400 GB |
 | Relay            | 4 cpu | 16 GB | 400 GB |
 
-\* Requirements for disk space may increase during network grow
+\* Requirements for disk space may increase during network growth
 
 ## Preparing keys
 
 #### Prepare dir & variables
-Before any executing you need to create folder where will keep configurations and keys to wallet
+Before any execution, you need to create a folder that will keep configurations and keys to the wallet
 ```sh
 mkdir galactica-validator
 cd $_
@@ -32,22 +32,22 @@ export MAIN_PATH_HOME=./
 export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config 
 # set chain_id which we will join
 export CHAIN_ID=galaandr_41238-41238
-# thats how keys will be keeped - in that case in file and encrypted with password
+# that's how keys will be kept - in that case in a file and encrypted with a password
 export KEYRING_BACKEND=file
 ```
 
 #### Generate keys
-At first you need to create wallet
+First, you need to create a wallet
 
-Choose name for key, it will be needed if you want to export info from it
+Choose a name for the key, it will be needed if you want to export info from it
 ```sh
 export KEY_NAME=gala_wallet
 ```
-Create key with command:
+Create a key with the command:
 ```sh
 galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME
 ```
-After entering command you need to input passphrase for keys, you might need to reenter passphrase for further use
+After entering the command you need to input the passphrase for keys, you might need to reenter the passphrase for further use
 > example output
 > ```
 > Enter keyring passphrase (attempt 1/3): #
@@ -72,7 +72,7 @@ galacticad keys show $KEY_NAME -a --keyring-dir $MAIN_PATH_HOME
 > ```
 > gala16gj4hjxnt9fsmsxuyyma7kvhqz4gue5ylnney4
 > ```
-#### Get address for validator
+#### Get the address for the validator
 ```sh
 galacticad keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
 ```
@@ -87,7 +87,7 @@ galacticad keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
 
 ## Get stake tokens for validator
 
-After you get tokens to your wallet you need to delegate it to validator
+After you get tokens to your wallet you need to delegate them to the validator
 ```sh
 export VALIDATOR_ADDR=$(galacticad keys show $KEY_NAME --bech val -a --keyring-backend file)
 export DELEGATE_AMOUNT=13000000
@@ -127,11 +127,7 @@ sed -i.backup 's?minimum-gas-prices = ".*"?minimum-gas-prices = "10ugnet"?g' $MA
 
 ### Get `genesis.json` file
 
-Genesis file will be placed in repo
-
-It need to be placed in `$MAIN_PATH_CONFIG/genesis.json`
-
-After that you can start validator node.
+Genesis file will be published later.
 
 ## Start validator node
 
@@ -139,7 +135,7 @@ After that you can start validator node.
 galacticad start --home ${MAIN_PATH_HOME} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
 ```
 
-Also in Linux you can create systemd unit file `galactica.service` with some edit instead `${}`
+Also in Linux, you can create systemd unit file `galactica.service` with some edit instead `${}`
 
 ```sh
 echo > /etc/systemd/system/galactica.service <<EOF
@@ -149,7 +145,7 @@ echo > /etc/systemd/system/galactica.service <<EOF
   WorkingDirectory=${MAIN_PATH_HOME}
   ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
   Type=simple
-## uncomment if you create separate user on server for galactica purpose
+## uncomment if you create a separate user on the server for galactica purpose
 #   User=galactica
 #   Group=galactica
   Restart=always
@@ -176,7 +172,7 @@ export CHAIN_ID=galactica_9000-1
 export KEYRING_BACKEND=file
 
 alias gala="gallacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME"
-echo Create keys for wallet
+echo Create keys for the wallet
 galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
 $KEYS_PASSWORD
 $KEYS_PASSWORD
@@ -219,7 +215,7 @@ echo > /etc/systemd/system/galactica.service <<EOF
   WorkingDirectory=${MAIN_PATH_HOME}
   ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
   Type=simple
-## uncomment if you create separate user on server for galactica purpose
+## uncomment if you create a separate user on the server for galactica purpose
 #   User=galactica
 #   Group=galactica
   Restart=always
@@ -230,7 +226,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now galactica.service
 ```
 
-Run script with password additional variable
+Run the script with password additional variable
 ```sh
 KEYS_PASSWORD=CHANGEME1 KEY_NAME=gala_wallet VALIDATOR_MONIKER=gala_val1 bash validator-init.sh
 ```
