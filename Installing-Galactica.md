@@ -23,7 +23,12 @@ For building `galacticad` binary:
 sudo apt-get update
 sudo apt-get install -y make gcc git build-essentials curl tar jq
 ```
-<!-- ##### TODO: Other linux destributions (need?) -->
+##### RHEL/Centos/Rocky:
+```sh
+sudo yum update
+sudo yum groupinstall 'Development Tools'
+sudo yum install -y curl jq
+```
 <!-- ##### TODO: Macos -->
 ### Install Go
 
