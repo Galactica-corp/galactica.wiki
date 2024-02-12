@@ -18,7 +18,7 @@ Recommended Hardware requirements for starting Galactica node
 
 ## Preparing keys
 
-#### Prepare dir & variables
+### Prepare dir & variables
 Before any execution, you need to create a folder that will keep configurations and keys to the wallet
 ```sh
 mkdir galactica-validator
@@ -36,75 +36,35 @@ export CHAIN_ID=galaandr_41238-41238
 export KEYRING_BACKEND=file
 ```
 
-#### Generate keys
-First, you need to create a wallet
-
-Choose a name for the key, it will be needed if you want to export info from it
+### Alias
+For easy use, you can create a temporary alias to `galacticad` with preconfigured params:
 ```sh
-export KEY_NAME=gala_wallet
-```
-Create a key with the command:
-```sh
-galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME
-```
-After entering the command you need to input the passphrase for keys, you might need to reenter the passphrase for further use
-> example output
-> ```
-> Enter keyring passphrase (attempt 1/3): #
-> Re-enter keyring passphrase:
->
-> - address: gala16gj4hjxnt9fsmsxuyyma7kvhqz4gue5ylnney4
->   name: gala_wallet
->   pubkey: '{"@type":"/cosmos.crypto.secp256k1.PubKey","key":"AhA8bFj0nrIB7GaTj23Rgw4S+HW0RNZVKMj+eZHa4UE+"}'
->   type: local
->
->
-> **Important** write this mnemonic phrase in a safe place.
-> It is the only way to recover your account if you ever forget your password.
->
-> <<seed phrase here>>
-> ```
-#### Get your wallet`s address
-```sh
-galacticad keys show $KEY_NAME -a --keyring-dir $MAIN_PATH_HOME
-```
-> example output
-> ```
-> gala16gj4hjxnt9fsmsxuyyma7kvhqz4gue5ylnney4
-> ```
-#### Get the address for the validator
-```sh
-galacticad keys show $KEY_NAME --bech val --keyring-dir $MAIN_PATH_HOME
+alias gala="galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME"
 ```
 
-> example output
-> ```yaml
-> - address: galavaloper16gj4hjxnt9fsmsxuyyma7kvhqz4gue5yj6glgu
->    name: gala_wallet
->    pubkey: '{"@type":"/cosmos.crypto.secp256k1.PubKey","key":"AhA8bFj0nrIB7GaTj23Rgw4S+HW0RNZVKMj+eZHa4UE+"}'
->    type: local
-> ```
-
-## Get stake tokens for validator
-
-After you get tokens to your wallet you need to delegate them to the validator
+Additionaly you can add this alias to your environment by default:
 ```sh
-export VALIDATOR_ADDR=$(galacticad keys show $KEY_NAME --bech val -a --keyring-backend file)
-export DELEGATE_AMOUNT=13000000
-galacticad tx staking delegate $VALIDATOR_ADDR ${DELEGATE_AMOUNT}ugnet --from $KEY_NAME --fees 2000000ugnet --chain-id $CHAIN_ID --keyring-backend file --yes
-echo "Check validator ${VALIDATOR_ADDR} delegations..."
-galacticad query staking delegations-to $VALIDATOR_ADDR
+echo alias gala="galacticad --home $(realpath MAIN_PATH_HOME) --keyring-backend $KEYRING_BACKEND --keyring-dir $(realpath MAIN_PATH_HOME)" >> ~/.bashrc
 ```
+
+## Get keys for your validator
+
+You need to get your private key to validator instance dir.
+If you don't have a wallet at that moment see how to [create them](./Usage.md#generate-keys) or if you need to [move already created keys](./Usage.md#importing-keys) how to export and import them.
 
 ## Configure galacticad instance for joining mainnet
 
 ### Initialize configuration for validator
 
+```sh
+# Configure your client to connect with your node
+gala config chain-id $CHAIN_ID
+gala config keyring-backend file
+gala config node tcp://0.0.0.0:26657
+```
 ```bash
+# Set name of your node/validator
 export VALIDATOR_MONIKER=name_of_validator
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
 sed -i.backup "s?moniker = \".*\"?moniker = \"$VALIDATOR_MONIKER\"" $MAIN_PATH_CONFIG/config.toml
 ```
 
@@ -129,21 +89,50 @@ sed -i.backup 's?minimum-gas-prices = ".*"?minimum-gas-prices = "10ugnet"?g' $MA
 
 Genesis file will be published later.
 
-## Start validator node
-
+This file need to be placed in `config` dir of your instance
 ```sh
-galacticad start --home ${MAIN_PATH_HOME} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+mv genesis.json $MAIN_PATH_CONFIG/
 ```
 
-Also in Linux, you can create systemd unit file `galactica.service` with some edit instead `${}`
+### Get list of seeds
+
+List of seeds in `seeds.txt` file will be published later.
+
+You need at least one endpoint from it to use galacticad to manage your funds later.
+
+For now you can place that file in `config` dir of your instance
 
 ```sh
-echo > /etc/systemd/system/galactica.service <<EOF
+mv seeds.txt $MAIN_PATH_CONFIG/
+```
+
+After that copy lines from that file to `config/config.toml` `p2p.seeds` section like below:
+```ini
+[p2p]
+# ...
+# Comma separated list of seed nodes to connect to
+seeds = "tcp://3550164c4e37bc32f749b963f3167be60af05c78@159.69.240.193:26656,tcp://4f679ed4e0c1870287275775aa38a7c5e1094f77@167.235.247.233:26656,tcp://35683888f3725df7586f4dedd6ef7415c91e7b0c@162.55.168.143:26656"
+```
+
+## Start validator node
+
+Try to start node wit command below:
+
+```sh
+galacticad start --home=$(realpath $MAIN_PATH_HOME) --chain-id=$CHAIN_ID --keyring-backend=file --pruning=nothing --metrics --rpc.unsafe --log_level=info --json-rpc.enable=true --json-rpc.enable-indexer=true --json-rpc.api=eth,txpool,personal,net,debug,web3 --api.enable
+```
+
+To check that your node is syncing right now see `catching_up` attribute in `gala status` respose
+
+Also in Linux, you can create systemd unit file `galactica.service`
+
+```sh
+echo > galactica.service <<EOF
 [Unit]
   Description=galactica validator service
 [Service]
-  WorkingDirectory=${MAIN_PATH_HOME}
-  ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+  WorkingDirectory=$(realpath $MAIN_PATH_HOME)
+  ExecStart=$(which galacticad) start --home=$(realpath $MAIN_PATH_HOME) --chain-id=$CHAIN_ID --keyring-backend=file --pruning=nothing --metrics --rpc.unsafe --log_leve=info --json-rpc.enable=true --json-rpc.enable-indexer=true --json-rpc.api=eth,txpool,personal,net,debug,web3 --api.enable
   Type=simple
 ## uncomment if you create a separate user on the server for galactica purpose
 #   User=galactica
@@ -152,12 +141,49 @@ echo > /etc/systemd/system/galactica.service <<EOF
 [Install]
   WantedBy=multi-user.target
 EOF
+sudo mv galactica.service /etc/systemd/system/galactica.service
+sudo chown root:root /etc/systemd/system/galactica.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now galactica.service
 ```
 
-## TLDR
+## Delegate token to validator node
 
+After your node is synced to the network and you get funds to your account let's create validator from your node
+
+Minimal amount for `galaandr_41238-41238` is 1000gnet, for example takes 5000gnet: 
+
+```sh
+gala tx staking create-validator --amount=5000gnet --chain-id=$CHAIN_ID --fees `awk 'BEGIN {print 20e6}'`agnet --moniker=$VALIDATOR_MONIKER --commission-rate="0.05" --commission-max-rate="0.10" --commission-max-change-rate="0.01" --from=$KEY_NAME --pubkey=`gala tendermint show-validator` --min-self-delegation=`bc <<< 'scale=50; 5000*10^18'`
+```
+### Check delegations to validator
+After that you can check your validator`s delegations:
+```sh
+gala query staking delegations-to `gala keys show $KEY_NAME --bech val -a`
+```
+
+And check that your validator takes part in block validation:
+```sh
+gala query staking historical-info `gala status | jq -r '.SyncInfo.latest_block_height'`
+```
+
+### Add stake to validator
+If you want delegate more to validator you can with command:
+```sh
+gala tx staking delegate `gala keys show $KEY_NAME -a --bech val` `$AMOUNT`ugnet --from=$KEY_NAME --fees 2000000ugnet --chain-id $CHAIN_ID 
+```
+
+### Unbond some tokens from validator
+
+```bash
+export VALIDATOR_ADDR=`gala keys show $KEY_NAME -a --bech val`
+echo "Unbond 9 GNET tokens from validator ($VALIDATOR_ADDR)..."
+
+gala tx staking unbond $VALIDATOR_ADDR 9000000ugnet --from $KEY_NAME --fees 2000000ugnet
+```
+
+## TLDR
+To run galactica node:
 ```sh
 mkdir -p gala-validator
 cd $_
@@ -166,11 +192,6 @@ Place a script `validator-init.sh` below
 
 ```bash
 #!/bin/bash
-export MAIN_PATH_HOME=.
-export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config
-export CHAIN_ID=galactica_9000-1
-export KEYRING_BACKEND=file
-
 alias gala="gallacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME"
 echo Create keys for the wallet
 galacticad keys add $KEY_NAME --algo secp256k1 --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND --keyring-dir $MAIN_PATH_HOME <<EOF
@@ -186,9 +207,9 @@ galacticad keys show $KEY_NAME --bech val -a --home $MAIN_PATH_HOME --keyring-ba
 $KEYS_PASSWORD
 EOF
 echo Initialize config
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config chain-id $CHAIN_ID
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config keyring-backend file
-galacticad --home $MAIN_PATH_HOME --keyring-backend $KEYRING_BACKEND config node tcp://0.0.0.0:26657
+galacticad --home $MAIN_PATH_HOME config chain-id $CHAIN_ID
+galacticad --home $MAIN_PATH_HOME config keyring-backend file
+galacticad --home $MAIN_PATH_HOME config node tcp://0.0.0.0:26657
 echo Changing some parameters in config.yaml and app.yaml
 sed -i.backup 's?laddr = "tcp://127.0.0.1:26657"?laddr = "tcp://0.0.0.0:26657"?g' $MAIN_PATH_CONFIG/config.toml
 sed -i.backup 's?proxy_app = "tcp://127.0.0.1:26658"?proxy_app = "tcp://127.0.0.1:26658"?g' $MAIN_PATH_CONFIG/config.toml
@@ -203,17 +224,31 @@ sed -i.backup '/\[grpc-web\]/,+3 s?address = "localhost:9091"?address = "0.0.0.0
 sed -i.backup 's?pruning = "default"?pruning = "nothing"?g' $MAIN_PATH_CONFIG/app.toml
 sed -i.backup 's?minimum-gas-prices = ".*"?minimum-gas-prices = "10ugnet"?g' $MAIN_PATH_CONFIG/app.toml
 ```
-After that get genesis.json
 
+Run the script with password additional variable
+```sh
+export MAIN_PATH_HOME=.
+export MAIN_PATH_CONFIG=$MAIN_PATH_HOME/config
+export CHAIN_ID=galaandr_41238-41238
+export KEYRING_BACKEND=file
+KEYS_PASSWORD=CHANGEME1 KEY_NAME=gala_wallet VALIDATOR_MONIKER=gala_val1 bash validator-init.sh
+```
 
-To add `galacticad` validator to autostart
+After that get `genesis.json` and `seeds.txt` and locate them accordingly [their](#get-genesisjson-file) [instructions](#get-list-of-seeds)
+
+Try to start galactica node with command
+```sh
+galacticad start --home=$(realpath $MAIN_PATH_HOME) --chain-id=$CHAIN_ID --keyring-backend=file --pruning=nothing --metrics --rpc.unsafe --log_level=info --json-rpc.enable=true --json-rpc.enable-indexer=true --json-rpc.api=eth,txpool,personal,net,debug,web3 --api.enable
+```
+
+To add `galacticad` validator to linux systemd-units to autostart service with command below:
 ```sh
 echo > /etc/systemd/system/galactica.service <<EOF
 [Unit]
   Description=galactica validator service
 [Service]
-  WorkingDirectory=${MAIN_PATH_HOME}
-  ExecStart=${which gala} start --home ${MAIN_PATH_HOME} --chain-id ${CHAIN_ID} --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
+  WorkingDirectory=$(realpath $MAIN_PATH_HOME)
+  ExecStart=$(which galacticad) start --home $(realpath $MAIN_PATH_HOME) --chain-id $CHAIN_ID --pruning=nothing --metrics --rpc.unsafe --log_level info --json-rpc.enable true --json-rpc.enable-indexer true --json-rpc.api eth,txpool,personal,net,debug,web3 --api.enable
   Type=simple
 ## uncomment if you create a separate user on the server for galactica purpose
 #   User=galactica
@@ -226,7 +261,4 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now galactica.service
 ```
 
-Run the script with password additional variable
-```sh
-KEYS_PASSWORD=CHANGEME1 KEY_NAME=gala_wallet VALIDATOR_MONIKER=gala_val1 bash validator-init.sh
-```
+After your node is synced and you get funds on your account - [create validator node](#delegate-token-to-validator-node)

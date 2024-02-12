@@ -31,19 +31,20 @@ sudo apt-get install -y make gcc git build-essentials curl tar jq
 
 We suggest the following two ways to install Go. Check out [the official docs](https://go.dev/dl) and Go installer for the correct download for your operating system. 
 
-Alternatively. Detailed below are standard default installation locations, but feel free to customize.
+Alternatively. Detailed below are home directory installation locations, but feel free to customize.
 
 ```sh
 sudo rm -rf /usr/local/go
-curl -sL https://go.dev/dl/go1.20.13.linux-amd64.tar.gz | sudo tar -x -z -C /usr/local
-echo export PATH=\$PATH:/usr/local/go/bin:\$HOME/go/bin >> ~/.bashrc
+curl -sL https://go.dev/dl/go1.20.13.linux-amd64.tar.gz | sudo tar -x -z -C ~/
+# add path to golang binary by default
+echo export PATH=\$PATH:\$HOME/go/bin >> ~/.bashrc
 ```
 
 ### Install the binaries
 Next, let's install the latest version of `galacticad`.
 ```sh
-git clone https://github.com/Galactica-corp/galactica.git ~/galactica
-cd ~/galactica
+git clone https://github.com/Galactica-corp/galactica.git galactica
+cd galactica
 make install
 ```
 That will install the `galacticad` binary. Verify that everything installed successfully by running:
