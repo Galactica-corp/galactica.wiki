@@ -1,5 +1,5 @@
 # Installation
-This guide will explain how to install the `galacticad` binary and run the cli. With this binary installed on a server, you can participate on the mainnet as either a Full Node or a Validator.
+This guide will explain how to install the `galacticad` binary and run the cli. With this binary installed on a server, you can participate on the testnet as either a Full Node or a Validator.
 
 <!-- ## Get the binary -->
 <!-- Here will be instructions for getting galacticad binary -->
@@ -71,5 +71,5 @@ server_name: <appd>
 <!-- ## TODO: Troubleshooting -->
 ## Next
 
-Now you can use `galacticad` binary and join the [mainnet](./Joining-Mainnet-Galactica).
+Now you can use `galacticad` binary and join the [testnet](./Joining-Testnet-Galactica).
 
