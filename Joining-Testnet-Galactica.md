@@ -1,4 +1,4 @@
-# Joining mainnet Galactica
+# Joining testnet Galactica
 
 ## Getting Started
 Make sure the following prerequisites are completed:
@@ -52,7 +52,7 @@ echo alias gala="galacticad --home $(realpath MAIN_PATH_HOME) --keyring-backend 
 You need to get your private key to validator instance dir.
 If you don't have a wallet at that moment see how to [create them](./Usage.md#generate-keys) or if you need to [move already created keys](./Usage.md#importing-keys) how to export and import them.
 
-## Configure galacticad instance for joining mainnet
+## Configure galacticad instance for joining testnet
 
 ### Initialize configuration for validator
 
