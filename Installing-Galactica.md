@@ -21,7 +21,7 @@ For building `galacticad` binary:
 ##### Ubuntu/Debian:
 ```sh
 sudo apt-get update
-sudo apt-get install -y make gcc git build-essentials curl tar jq
+sudo apt-get install -y make gcc git build-essential curl tar jq
 ```
 ##### RHEL/Centos/Rocky:
 ```sh
@@ -43,6 +43,7 @@ sudo rm -rf /usr/local/go
 curl -sL https://go.dev/dl/go1.20.13.linux-amd64.tar.gz | sudo tar -x -z -C ~/
 # add path to golang binary by default
 echo export PATH=\$PATH:\$HOME/go/bin >> ~/.bashrc
+source  ~/.bashrc
 ```
 
 ### Install the binaries
