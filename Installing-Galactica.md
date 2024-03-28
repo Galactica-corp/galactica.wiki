@@ -32,7 +32,7 @@ sudo yum install -y curl jq
 <!-- ##### TODO: Macos -->
 ### Install Go
 
-> Go 1.20+ is required.
+> Go 1.21+ is required.
 
 We suggest the following two ways to install Go. Check out [the official docs](https://go.dev/dl) and Go installer for the correct download for your operating system. 
 
@@ -40,7 +40,7 @@ Alternatively. Detailed below are home directory installation locations, but fee
 
 ```sh
 sudo rm -rf /usr/local/go
-curl -sL https://go.dev/dl/go1.20.13.linux-amd64.tar.gz | sudo tar -x -z -C ~/
+curl -sL https://go.dev/dl/go1.21.8.linux-amd64.tar.gz | sudo tar -x -z -C ~/
 # add path to golang binary by default
 echo export PATH=\$PATH:\$HOME/go/bin >> ~/.bashrc
 source  ~/.bashrc
@@ -65,7 +65,7 @@ build_deps:
 build_tags: ""
 commit: ""
 cosmos_sdk_version: v0.47.3
-go: go version go1.20.13 linux/amd64
+go: go version go1.21.8 linux/amd64
 name: ""
 server_name: <appd>
 ```
