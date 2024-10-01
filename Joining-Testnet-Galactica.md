@@ -150,8 +150,8 @@ sudo systemctl enable --now galactica.service
 
 After your node is synced to the network and you have funds in your account, you can create a validator from your node. Here's how to do it:
 
-1. **Check the active set:** The network has an active set of 100 validators. To become a validator, you need to stake enough tokens to be in the top 100. You can check the current active set and staking amounts at [Galactica Explorer](https://explorer-pingpub-reticulum.galactica.com/galactica-reticulum/staking).
-2. **Prepare for staking:** The minimal amount for `galaandr_41238-41238` is 1000gnet. However, to have a better chance of entering the active set, you should consider staking more. In this example, we'll use 5000gnet.
+1. **Prepare for staking:** The minimal amount for self-delegation on `galaandr_41238-41238` is 100 gnet. This is the minimum amount you need to stake to become a validator.
+2. **Check the active set:** The network has an active set of 100 validators. To produce blocks, you need to be in this active set. You can check the current active set and staking amounts at [Galactica Explorer](https://explorer-pingpub-reticulum.galactica.com/galactica-reticulum/staking). To enter the active set, you'll need to have enough total stake. This can be achieved through a combination of self-delegation and delegations from other users. You don't necessarily have to stake all the tokens yourself.
 3. **Create your validator:** Use the following command to create your validator:
 
 ```sh
