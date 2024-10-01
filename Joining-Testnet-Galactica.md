@@ -148,12 +148,24 @@ sudo systemctl enable --now galactica.service
 
 ## Delegate token to validator node
 
-After your node is synced to the network and you get funds to your account let's create validator from your node
+After your node is synced to the network and you have funds in your account, you can create a validator from your node. Here's how to do it:
 
-Minimal amount for `galaandr_41238-41238` is 1000gnet, for example takes 5000gnet: 
+1. **Check the active set:** The network has an active set of 100 validators. To become a validator, you need to stake enough tokens to be in the top 100. You can check the current active set and staking amounts at [Galactica Explorer](https://explorer-pingpub-reticulum.galactica.com/galactica-reticulum/staking).
+2. **Prepare for staking:** The minimal amount for `galaandr_41238-41238` is 1000gnet. However, to have a better chance of entering the active set, you should consider staking more. In this example, we'll use 5000gnet.
+3. **Create your validator:** Use the following command to create your validator:
 
 ```sh
-gala tx staking create-validator --amount=5000gnet --chain-id=$CHAIN_ID --fees `awk 'BEGIN {print 20e6}'`agnet --moniker=$VALIDATOR_MONIKER --commission-rate="0.05" --commission-max-rate="0.10" --commission-max-change-rate="0.01" --from=$KEY_NAME --pubkey=`gala tendermint show-validator` --min-self-delegation=`bc <<< 'scale=50; 5000*10^18'`
+gala tx staking create-validator \
+  --amount=5000gnet \
+  --chain-id=$CHAIN_ID \
+  --fees `awk 'BEGIN {print 20e6}'`agnet \
+  --moniker=$VALIDATOR_MONIKER \
+  --commission-rate="0.05" \
+  --commission-max-rate="0.10" \
+  --commission-max-change-rate="0.01" \
+  --from=$KEY_NAME \
+  --pubkey=`gala tendermint show-validator` \
+  --min-self-delegation=`bc <<< 'scale=50; 5000*10^18'`
 ```
 ### Check delegations to validator
 After that you can check your validator`s delegations:
